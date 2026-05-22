@@ -1,0 +1,4 @@
+# Bundled cat assets live here.
+# Drop PNG / JPG / GIF files in this directory.
+# At build time XcodeGen copies them into the .app's Resources/Cats folder.
+# Each cat MUST have a corresponding entry in ../../Assets/CREDITS.md.

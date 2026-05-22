@@ -1,0 +1,46 @@
+name: Purrest
+options:
+  bundleIdPrefix: dev.purrest
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    PRODUCT_NAME: Purrest
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""  # Fill in your Team ID if signing; leave empty for ad-hoc
+
+targets:
+  Purrest:
+    type: application
+    platform: macOS
+    sources:
+      - path: Purrest
+        excludes:
+          - "Cats/.gitkeep"
+    resources:
+      - path: Purrest/Cats
+        type: folder
+    info:
+      path: Purrest/Info.plist
+      properties:
+        CFBundleName: Purrest
+        CFBundleDisplayName: Purrest
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleIdentifier: dev.purrest.Purrest
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: "© 2026 Mia Jia. MIT Licensed."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_IDENTITY: "-"  # ad-hoc, no Developer ID needed for OSS

@@ -1,0 +1,36 @@
+# Xcode
+build/
+DerivedData/
+*.xcodeproj/
+!project.yml
+*.xcworkspace/
+xcuserdata/
+*.xcscheme
+*.xcuserstate
+*.xccheckout
+
+# Swift Package Manager
+.build/
+Packages/
+*.xcuserdatad
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Notarization / signing artifacts
+*.app.dSYM/
+*.dSYM.zip
+notarytool-*.json
+
+# Sparkle private key (NEVER commit)
+sparkle_priv.pem
+*.priv.pem
+
+# Local environment / scratch
+.env
+scratch/
+tmp/
