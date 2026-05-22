@@ -59,8 +59,7 @@ final class Scheduler {
     }
 
     private func userIdleSeconds() -> TimeInterval {
-        // Returns seconds since last user input (mouse/keyboard)
-        let source = CGEventSource(stateID: .combinedSessionState)
+        // Seconds since last user input (mouse/keyboard). ~0 == kCGAnyInputEventType.
         return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
     }
 }
