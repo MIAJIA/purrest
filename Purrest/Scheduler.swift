@@ -2,7 +2,7 @@ import AppKit
 
 final class Scheduler {
     // Configurable in v0.2 via Preferences
-    var intervalSeconds: TimeInterval = 60 * 60     // 60 minutes
+    var intervalSeconds: TimeInterval = 60 * 60 * 2 // 2 hours
     var durationSeconds: TimeInterval = 120         // 2 minutes
     var idleThresholdSeconds: TimeInterval = 5 * 60 // skip if idle > 5 min
 

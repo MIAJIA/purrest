@@ -7,7 +7,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupMenuBar()
         scheduler = Scheduler()
-        scheduler.start()
+        // PURREST_TEST_BREAK=1 → 30s interval + 15s duration + first break in 3s. Dev only.
+        if ProcessInfo.processInfo.environment["PURREST_TEST_BREAK"] != nil {
+            scheduler.durationSeconds = 15
+            scheduler.intervalSeconds = 30
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                self?.scheduler.triggerNow()
+            }
+        } else {
+            scheduler.start()
+        }
         updateStatusTitle()
 
         // Refresh menu countdown every 15s

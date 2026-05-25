@@ -36,62 +36,51 @@ final class BreakView: NSView {
     private func buildPrimaryUI() {
         let width = bounds.width
         let height = bounds.height
+        let catSize = min(width, height) * 0.8  // 大猫 — 占屏 80%
 
-        // Cat image (center)
-        let catSize: CGFloat = min(width, height) * 0.35
+        // Cat — center-dominant
         if let catImage = AssetRotator.shared.next() {
             let imageView = NSImageView(image: catImage)
             imageView.imageScaling = .scaleProportionallyUpOrDown
+            imageView.animates = true  // 启用 GIF 动画
             imageView.frame = NSRect(
                 x: (width - catSize) / 2,
-                y: (height - catSize) / 2 + 80,
+                y: (height - catSize) / 2,
                 width: catSize,
                 height: catSize
             )
             addSubview(imageView)
         }
 
-        // Instruction text
-        let instruction = NSTextField(labelWithString: "Look at the sky for 2 minutes 🌤\n看 2 分钟窗外")
-        instruction.font = .systemFont(ofSize: 36, weight: .semibold)
+        // Instruction — top strip (above the cat)
+        let instruction = NSTextField(labelWithString: "Look at the sky for 2 minutes 🌤  ·  看 2 分钟窗外")
+        instruction.font = .systemFont(ofSize: 22, weight: .semibold)
         instruction.textColor = NSColor.white
         instruction.alignment = .center
         instruction.backgroundColor = .clear
         instruction.isBordered = false
-        instruction.maximumNumberOfLines = 2
-        instruction.usesSingleLineMode = false
-        instruction.lineBreakMode = .byWordWrapping
-        instruction.frame = NSRect(
-            x: 0,
-            y: (height - catSize) / 2 - 100,
-            width: width,
-            height: 120
-        )
+        instruction.maximumNumberOfLines = 1
+        instruction.frame = NSRect(x: 0, y: height - 70, width: width, height: 40)
         addSubview(instruction)
 
-        // Countdown
+        // Countdown — bottom strip (below the cat)
         let countdown = NSTextField(labelWithString: formatTime(totalDuration))
-        countdown.font = .monospacedSystemFont(ofSize: 56, weight: .ultraLight)
-        countdown.textColor = NSColor.white.withAlphaComponent(0.6)
+        countdown.font = .monospacedSystemFont(ofSize: 30, weight: .ultraLight)
+        countdown.textColor = NSColor.white.withAlphaComponent(0.75)
         countdown.alignment = .center
         countdown.backgroundColor = .clear
         countdown.isBordered = false
-        countdown.frame = NSRect(
-            x: 0,
-            y: (height - catSize) / 2 - 200,
-            width: width,
-            height: 80
-        )
+        countdown.frame = NSRect(x: 0, y: 90, width: width, height: 44)
         addSubview(countdown)
         countdownLabel = countdown
 
-        // Snooze button (visible only for first 5 sec)
+        // Snooze button — bottom (visible only first 5 sec)
         let snooze = NSButton(title: "Finish my thought (1 min)", target: self, action: #selector(snoozeTapped))
         snooze.bezelStyle = .rounded
-        snooze.font = .systemFont(ofSize: 14)
+        snooze.font = .systemFont(ofSize: 13)
         snooze.sizeToFit()
         var snoozeFrame = snooze.frame
-        snoozeFrame.origin = NSPoint(x: (width - snoozeFrame.width) / 2, y: 60)
+        snoozeFrame.origin = NSPoint(x: (width - snoozeFrame.width) / 2, y: 40)
         snooze.frame = snoozeFrame
         addSubview(snooze)
         snoozeButton = snooze
