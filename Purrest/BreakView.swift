@@ -74,16 +74,16 @@ final class BreakView: NSView {
         addSubview(countdown)
         countdownLabel = countdown
 
-        // Snooze button — bottom (visible only first 5 sec)
-        let snooze = NSButton(title: "Finish my thought (1 min)", target: self, action: #selector(snoozeTapped))
-        snooze.bezelStyle = .rounded
-        snooze.font = .systemFont(ofSize: 13)
-        snooze.sizeToFit()
-        var snoozeFrame = snooze.frame
-        snoozeFrame.origin = NSPoint(x: (width - snoozeFrame.width) / 2, y: 40)
-        snooze.frame = snoozeFrame
-        addSubview(snooze)
-        snoozeButton = snooze
+        // Skip button — always visible (meeting escape hatch)
+        let skip = NSButton(title: "Skip break  ⌘.", target: self, action: #selector(snoozeTapped))
+        skip.bezelStyle = .rounded
+        skip.font = .systemFont(ofSize: 13)
+        skip.sizeToFit()
+        var skipFrame = skip.frame
+        skipFrame.origin = NSPoint(x: (width - skipFrame.width) / 2, y: 40)
+        skip.frame = skipFrame
+        addSubview(skip)
+        snoozeButton = skip
     }
 
     @objc private func snoozeTapped() {
@@ -96,11 +96,6 @@ final class BreakView: NSView {
         let elapsed = Date().timeIntervalSince(startTime)
         let remaining = max(0, totalDuration - elapsed)
         countdownLabel?.stringValue = formatTime(remaining)
-
-        // Hide snooze after 5 sec
-        if elapsed > 5, snoozeButton?.isHidden == false {
-            snoozeButton?.isHidden = true
-        }
 
         if remaining <= 0 {
             countdownTimer?.invalidate()
@@ -121,7 +116,12 @@ final class BreakView: NSView {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        // Swallow cmd-Q, cmd-W, cmd-Tab if possible (cmd-Tab is OS-level, can't fully block).
+        // ⌘. = emergency skip (meeting escape hatch)
+        if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers == "." {
+            snoozeHandler()
+            return true
+        }
+        // Swallow all other key equivalents (cmd-Q, cmd-W, etc.)
         return true
     }
 }
