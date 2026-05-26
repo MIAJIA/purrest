@@ -22,12 +22,12 @@ final class BreakWindowController {
         NSApp.activate(ignoringOtherApps: true)
 
         dismissTimer = Timer.scheduledTimer(withTimeInterval: duration, repeats: false) { [weak self] _ in
-            self?.dismiss()
+            self?.dismiss(reason: "timeout")
         }
     }
 
     private func makeWindow(for screen: NSScreen, isPrimary: Bool, duration: TimeInterval) -> NSWindow {
-        let window = NSWindow(
+        let window = BreakWindow(
             contentRect: screen.frame,
             styleMask: [.borderless],
             backing: .buffered,
@@ -52,14 +52,22 @@ final class BreakWindowController {
             frame: NSRect(origin: .zero, size: screen.frame.size),
             isPrimary: isPrimary,
             duration: duration,
-            snoozeHandler: { [weak self] in self?.dismiss() }
+            snoozeHandler: { [weak self] reason in self?.dismiss(reason: reason) }
         )
         window.contentView = breakView
+        // Primary screen's view should be first responder for keyDown events.
+        if isPrimary {
+            window.initialFirstResponder = breakView
+        }
 
         return window
     }
 
-    private func dismiss() {
+    private func dismiss(reason: String = "timeout") {
+        // Telemetry hook for integration tests; greppable in stdout.
+        print("[Purrest] break_dismissed reason=\(reason)")
+        fflush(stdout)
+
         dismissTimer?.invalidate()
         dismissTimer = nil
         for window in windows {

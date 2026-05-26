@@ -5,14 +5,14 @@ import AppKit
 final class BreakView: NSView {
     private let isPrimary: Bool
     private let totalDuration: TimeInterval
-    private let snoozeHandler: () -> Void
+    private let snoozeHandler: (String) -> Void  // reason: "button" | "shortcut"
     private let startTime = Date()
 
     private var countdownLabel: NSTextField?
     private var snoozeButton: NSButton?
     private var countdownTimer: Timer?
 
-    init(frame: NSRect, isPrimary: Bool, duration: TimeInterval, snoozeHandler: @escaping () -> Void) {
+    init(frame: NSRect, isPrimary: Bool, duration: TimeInterval, snoozeHandler: @escaping (String) -> Void) {
         self.isPrimary = isPrimary
         self.totalDuration = duration
         self.snoozeHandler = snoozeHandler
@@ -87,7 +87,7 @@ final class BreakView: NSView {
     }
 
     @objc private func snoozeTapped() {
-        snoozeHandler()
+        snoozeHandler("button")
     }
 
     // MARK: - Tick
@@ -118,7 +118,7 @@ final class BreakView: NSView {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         // ⌘. = emergency skip (meeting escape hatch)
         if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers == "." {
-            snoozeHandler()
+            snoozeHandler("shortcut")
             return true
         }
         // Swallow all other key equivalents (cmd-Q, cmd-W, etc.)
