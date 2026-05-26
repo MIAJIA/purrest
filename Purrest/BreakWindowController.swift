@@ -65,7 +65,7 @@ final class BreakWindowController {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
 
         window.isOpaque = false
-        window.backgroundColor = NSColor.black.withAlphaComponent(0.5)  // 半透明，让用户看到后面的工作
+        window.backgroundColor = .clear  // window itself is transparent; BackdropView fills it and breathes opacity per its own animation
         window.hasShadow = false
         window.isMovable = false
         window.acceptsMouseMovedEvents = false
