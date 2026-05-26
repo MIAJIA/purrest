@@ -43,6 +43,10 @@ final class BreakView: NSView {
             let imageView = NSImageView(image: catImage)
             imageView.imageScaling = .scaleProportionallyUpOrDown
             imageView.animates = true  // 启用 GIF 动画
+            imageView.isEditable = false
+            // Disable cell-level mouse handling so clicks on the image fall through
+            // to BreakView.mouseDown (the click-to-dismiss path).
+            (imageView.cell as? NSImageCell)?.isBordered = false
             imageView.frame = NSRect(
                 x: (width - catSize) / 2,
                 y: (height - catSize) / 2,
@@ -75,7 +79,7 @@ final class BreakView: NSView {
         countdownLabel = countdown
 
         // Skip button — always visible (meeting escape hatch)
-        let skip = NSButton(title: "Skip break  ⌘.", target: self, action: #selector(snoozeTapped))
+        let skip = NSButton(title: "Click anywhere to skip", target: self, action: #selector(snoozeTapped))
         skip.bezelStyle = .rounded
         skip.font = .systemFont(ofSize: 13)
         skip.sizeToFit()
@@ -111,13 +115,42 @@ final class BreakView: NSView {
 
     override var acceptsFirstResponder: Bool { true }
 
+    // Mouse path: clicks on BreakView hit-test via window position regardless of
+    // keyboard focus. This is the load-bearing escape hatch — keyboard path is
+    // unreliable for .accessory apps with .screenSaver windows.
+    override func mouseDown(with event: NSEvent) {
+        print("[debug] BreakView.mouseDown at \(event.locationInWindow) → skip via click")
+        snoozeHandler("click")
+    }
+
+    // ESC, ⌘., ⌘, — three escape hatches for meeting panic.
+    // Generous match because users' fingers reach for whatever's near in a panic.
+    private func isSkipShortcut(_ event: NSEvent) -> Bool {
+        if event.keyCode == 53 { return true }  // ESC
+        if event.modifierFlags.contains(.command) {
+            let chars = event.charactersIgnoringModifiers ?? ""
+            if chars == "." || chars == "," { return true }
+            if event.keyCode == 47 || event.keyCode == 43 { return true }  // keyCode fallback for IME
+        }
+        return false
+    }
+
     override func keyDown(with event: NSEvent) {
-        // Swallow all keyboard events. v0.2 may allow ESC after the forced 90% window.
+        let chars = event.charactersIgnoringModifiers ?? "?"
+        print("[debug] BreakView.keyDown keyCode=\(event.keyCode) chars='\(chars)' mod=\(event.modifierFlags.rawValue)")
+        if isSkipShortcut(event) {
+            print("[debug] BreakView.keyDown matched skip → snoozeHandler(shortcut)")
+            snoozeHandler("shortcut")
+            return
+        }
+        // Swallow all other keyboard events.
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        // ⌘. = emergency skip (meeting escape hatch)
-        if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers == "." {
+        let chars = event.charactersIgnoringModifiers ?? "?"
+        print("[debug] BreakView.performKeyEquivalent keyCode=\(event.keyCode) chars='\(chars)' mod=\(event.modifierFlags.rawValue)")
+        if isSkipShortcut(event) {
+            print("[debug] BreakView.performKeyEquivalent matched skip → snoozeHandler(shortcut)")
             snoozeHandler("shortcut")
             return true
         }
